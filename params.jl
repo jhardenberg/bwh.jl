@@ -76,7 +76,7 @@ using Parameters
     w_rand::Float64 = 0.0  # amplitude of perturbation
 
     # Time loop
-    dtstep::Float64 = 0.00001 # time step. If set to 0.0 the code will estimate the time step
+    dtstep::Float64 = 0.001 # time step. If set to 0.0 the code will estimate the time step
     nt::Int64    = 2500  # Number of adimensional times
     nout::Int64  = 1    # how often to print stats (in adimensional times)
     nouta::Int64 = 5    # how often to save animation (in adimensional times)

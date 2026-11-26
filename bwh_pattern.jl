@@ -5,17 +5,17 @@
 # julia --project -O3 -t 4 bwh_pattern.jl
 
 const USE_GPU = true  # flag for GPU - does not work with Metal on Mac
-const flag_netcdf = true  # flag for netcdf output full data (final always produced)
+const flag_netcdf = false  # flag for netcdf output full data (final always produced)
 const flag_ani = true  # flag for animation
-const flag_read_init = false # flag to read the initial condition from file
-const flag_read_disturbance_b = false # flag to read from file network disturbance on biomass diffusion
+const flag_read_init = true # flag to read the initial condition from file
+const flag_read_disturbance_b = true # flag to read from file network disturbance on biomass diffusion
 const flag_read_disturbance_w = false # flag to read from file network disturbance on water diffusion
-const flag_weights_b = true #flag to consider weights for distances in network disturbances for biomass
-const flag_weights_w = true #flag to consider weights for distances in network disturbances for water
+const flag_weights_b = false #flag to consider weights for distances in network disturbances for biomass
+const flag_weights_w = false #flag to consider weights for distances in network disturbances for water
 const flag_smoothing_w = false #flag to approximate the effect of disturbances in biomass to mean-field approx
 const flag_smoothing_b = false #flag to approximate the effect of disturbances in water to mean-field approx
-const flag_plot_shortcuts_b=true
-const flag_plot_shortcuts_w=true
+const flag_plot_shortcuts_b=false
+const flag_plot_shortcuts_w=false
 
 #using ImplicitGlobalGrid   # this will be for MPI
 using ParallelStencil
@@ -74,6 +74,7 @@ end
         b.=Data.Array(data["b"])
         w = @zeros(nx, ny);
         w.=Data.Array(data["w"])
+        close(data)
     else
         # Array initializations. Use @zeros, @ones or @rand
         b = P.b_rand *(@rand(nx, ny) .- 0.5) .+ P.b_mean
@@ -309,7 +310,7 @@ end
     p = P.p_mode in ("linear", "quadratic", "smoothed") ? p_array[end] : P.p
     plotb(b, round(dt*nt), nx, ny, P.lx, P.ly, p)
     savefig(P.filename_final_img_b)
-    plotw(w, round(dt*nt), nx, ny, P.lx, P.ly, p_array[end])
+    plotw(w, round(dt*nt), nx, ny, P.lx, P.ly, p)
     savefig(P.filename_final_img_w)
     to_netcdf(P.filename_final_nc, b, w, round(nt*dt), mode="c")
 

@@ -102,7 +102,7 @@ function make_disturbed_links(nx, ny, ϕ, sigma, dx, dy)
     
     # Assigns M random elements. M links
     if sigma==1
-        assign_random_elements!(inn(n_x), inn(n_y), inn(xx), inn(yy), M) # Select only M links
+        assign_random_matching!(inn(n_x), inn(n_y), M) # Select only M links
     else
         assign_random_elements_by_distance!(inn(n_x), inn(n_y), M, sigma, nnx, nny) # Select only M links
     end
@@ -117,36 +117,36 @@ function make_disturbed_links(nx, ny, ϕ, sigma, dx, dy)
     return n_x, n_y, dist
 end
 
-function assign_random_elements!(dd1, dd2, ss1, ss2, M)
+function assign_random_matching!(dd1, dd2, M)
   """
   Assigns M random elements of matrices ss1 and ss2 to the corresponding 
   values in matrices dd1 and dd2 respectively. 
 
   Args:
-    ss1: The first source matrix.
-    ss2: The second source matrix.
     dd1: The first destination matrix.
     dd2: The second destination matrix.
-    M: The number of random elements to assign.
+    M: The number of random shortucts to draw
   """
   
   # Check if the matrices have compatible dimensions
-  if  size(ss1) != size(dd1) || size(ss1) != size(ss2) || size(dd1) != size(dd2)
+  if size(dd1) != size(dd2)
     error("Matrices must have the same dimensions for element-wise assignment.")
   end
 
   # Get the dimensions of the matrices
-  rows_ss1, cols_ss1 = size(ss1)
+  rows_dd1, cols_dd1 = size(dd1)
+  if 2M > (rows_dd1 * cols_dd1)
+    error("ϕ too large for a matching")
+  end
   dd1_0=copy(dd1)
   dd2_0=copy(dd2)
-  # Generate M unique random linear indices
-  indices = randperm(rows_ss1 * cols_ss1)[1:M]
 
-  dd1[CartesianIndex.(Int.(ss1[indices].-1), Int.(ss2[indices].-1))] .= dd1_0[indices]
-  dd1[indices] .= ss1[indices]
-  f=dd2[CartesianIndex.(Int.(ss1[indices]), Int.(ss2[indices]))]
-  dd2[CartesianIndex.(Int.(ss1[indices].-1), Int.(ss2[indices].-1))] .= dd2_0[indices]
-  dd2[indices] .= ss2[indices]
+  # Generate 2M unique random linear indices
+  indices = randperm(rows_dd1 * cols_dd1)[1:2M]
+  a, b = indices[1:M], indices[M+1:2M]
+
+  dd1[a] .= dd1_0[b]; dd2[a] .= dd2_0[b]
+  dd1[b] .= dd1_0[a]; dd2[b] .= dd2_0[a]
 
   return
 end
